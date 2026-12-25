@@ -4,9 +4,15 @@ jobs:
   probe:
     runs-on: macos-26-intel
     steps:
-      - name: bottles
+      - name: test lld@22 bottle
         run: |
-          for f in llvm lld dtc bison mtools unifdef ipsw; do
-            echo "== $f"
-            HOMEBREW_NO_AUTO_UPDATE=1 brew info --json=v2 "$f" 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin)["formulae"][0]; b=d.get("bottle",{}).get("stable",{}).get("files",{}); print("versions:", d["versions"]["stable"], "| bottles:", ", ".join(sorted(b.keys())) or "NONE")' || echo "  (info failed)"
-          done
+          set -x
+          time brew install lld@22 dtc mtools unifdef bison
+          echo "--- lld@22 bin ---"
+          ls "$(brew --prefix lld@22)/bin" | tr '\n' ' '; echo
+          echo "--- prefixes ---"
+          echo "LLVM=$(brew --prefix llvm@22) LLD=$(brew --prefix lld@22) BISON=$(brew --prefix bison)"
+          "$(brew --prefix lld@22)/bin/lld-link" --version 2>&1 | head -2 || true
+          "$(brew --prefix llvm@22)/bin/clang" --version | head -2
+          echo "--- dtc bison mtools ---"
+          which dtc mtools mcopy bison; bison --version | head -1
