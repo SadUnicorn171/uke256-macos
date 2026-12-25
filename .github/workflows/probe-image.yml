@@ -4,27 +4,22 @@ jobs:
   probe:
     runs-on: macos-26-intel
     steps:
-      - name: image tools
+      - name: image tools 2
         run: |
-          sw_vers
-          uname -m
-          echo "--- brew prefix ---"
-          brew --prefix
-          echo "--- preinstalled llvm ---"
-          ls -d /usr/local/opt/llvm* 2>/dev/null || true
-          for d in /usr/local/opt/llvm*/bin; do
-            [ -d "$d" ] || continue
-            echo "== $d"
-            ls "$d" | grep -E '^(clang|ld\.lld|ld64\.lld|llvm-objcopy|llvm-nm|llvm-as|llvm-config|llvm-objdump|llvm-mc|llvm-size|llvm-readelf|llvm-tblgen|lld)$' || true
-          done
-          echo "--- system clang ---"
-          which clang; clang --version | head -2
-          echo "--- which lld ---"
-          which ld.lld ld64.lld lld 2>/dev/null || true
-          ls /Library/Developer/CommandLineTools/usr/bin 2>/dev/null | grep -i lld || true
-          echo "--- small tools ---"
-          for t in dtc bison mtools mcopy unifdef cmake ninja pkgconf; do printf "%-10s %s\n" "$t" "$(which $t 2>/dev/null || echo MISSING)"; done
-          bison --version 2>/dev/null | head -1 || true
-          echo "--- brew info llvm lld ---"
-          HOMEBREW_NO_AUTO_UPDATE=1 brew info llvm 2>&1 | head -12 || true
-          HOMEBREW_NO_AUTO_UPDATE=1 brew info lld 2>&1 | head -12 || true
+          echo "--- llvm@22 bin ---"
+          ls /usr/local/opt/llvm@22/bin | tr '\n' ' '; echo
+          echo "--- any lld-ish in llvm@22 ---"
+          find /usr/local/opt/llvm@22 -maxdepth 3 -iname '*lld*' 2>/dev/null | head -20
+          echo "--- any lld-ish in llvm@20 ---"
+          find /usr/local/opt/llvm@20 -maxdepth 3 -iname '*lld*' 2>/dev/null | head -20
+          echo "--- llvm-lib / llvm-rc ---"
+          ls -l /usr/local/opt/llvm@22/bin/llvm-lib /usr/local/opt/llvm@22/bin/llvm-rc /usr/local/opt/llvm@22/bin/clang 2>&1
+          echo "--- xcode toolchain ld* ---"
+          TC=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/bin
+          echo "TC=$TC"
+          ls "$TC" 2>/dev/null | grep -i -E '^(ld|lld)' || true
+          ls /Library/Developer/CommandLineTools/usr/bin 2>/dev/null | grep -i -E '^(ld|lld)' || true
+          echo "--- lld-link anywhere ---"
+          find /usr/local /Applications /Library/Developer -maxdepth 6 -name 'lld-link' -o -maxdepth 6 -name 'ld64.lld' 2>/dev/null | head -10
+          echo "--- brew list ---"
+          brew list --formula 2>/dev/null | tr '\n' ' '; echo
