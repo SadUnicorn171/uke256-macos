@@ -1,0 +1,30 @@
+name: probe-image
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: macos-26-intel
+    steps:
+      - name: image tools
+        run: |
+          sw_vers
+          uname -m
+          echo "--- brew prefix ---"
+          brew --prefix
+          echo "--- preinstalled llvm ---"
+          ls -d /usr/local/opt/llvm* 2>/dev/null || true
+          for d in /usr/local/opt/llvm*/bin; do
+            [ -d "$d" ] || continue
+            echo "== $d"
+            ls "$d" | grep -E '^(clang|ld\.lld|ld64\.lld|llvm-objcopy|llvm-nm|llvm-as|llvm-config|llvm-objdump|llvm-mc|llvm-size|llvm-readelf|llvm-tblgen|lld)$' || true
+          done
+          echo "--- system clang ---"
+          which clang; clang --version | head -2
+          echo "--- which lld ---"
+          which ld.lld ld64.lld lld 2>/dev/null || true
+          ls /Library/Developer/CommandLineTools/usr/bin 2>/dev/null | grep -i lld || true
+          echo "--- small tools ---"
+          for t in dtc bison mtools mcopy unifdef cmake ninja pkgconf; do printf "%-10s %s\n" "$t" "$(which $t 2>/dev/null || echo MISSING)"; done
+          bison --version 2>/dev/null | head -1 || true
+          echo "--- brew info llvm lld ---"
+          HOMEBREW_NO_AUTO_UPDATE=1 brew info llvm 2>&1 | head -12 || true
+          HOMEBREW_NO_AUTO_UPDATE=1 brew info lld 2>&1 | head -12 || true
