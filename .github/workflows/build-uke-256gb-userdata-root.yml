@@ -94,11 +94,14 @@ jobs:
           brew install blacktop/tap/ipsw
           df -h
 
-      - name: Configure uke-macos_defconfig
+      - name: Configure uke-macos_defconfig and assemble the tree
         working-directory: UniXNU
         run: |
           set -euo pipefail
           ./unixnu defconfig uke-macos_defconfig -D ../device
+          # defconfig only writes .config; the policies directory the next steps write
+          # hashes.bin into is created by `unixnu tree` (tree.assemble).
+          ./unixnu tree -D ../device
           test -d out/uke/macos-27.3-uke/uke-macos/tree/scripts/policies/26C5035r
 
       - name: Fetch IPSW disk images (OS, SystemOS, App)
